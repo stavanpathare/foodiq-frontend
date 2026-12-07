@@ -108,7 +108,8 @@ button[disabled] {
 
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid #4CAF50;
   outline-offset: 3px;
 }
@@ -135,6 +136,7 @@ select:focus-visible {
 }
 .scoreValue { font-size:2.2rem; font-weight:800; color:#2d7a3b; }
 .scoreLabel { font-size:0.85rem; color:#444; margin-top:4px; }
+.score-note { margin-top:4px; color:#666; font-size:0.8rem; }
 .scoreBar { width:100%; height:12px; background:#eee; border-radius:999px; overflow:hidden; margin-top:10px; }
 .scoreFill { height:100%; width:0%; background:linear-gradient(90deg,#ef476f,#4CAF50); transition:width 800ms ease; }
 
@@ -148,6 +150,50 @@ select:focus-visible {
 .good { background:#e6f9e6; color:#0b6623; font-weight:600; }
 .warning { background:#fff7e6; color:#8a5900; font-weight:700; }
 .bad { background:#fff0f0; color:#9b1c1c; font-weight:700; }
+
+/* Food ingredient knowledge */
+.ingredient-card { border-color:#dcefe1; }
+.ingredient-intro { color:#555; margin-bottom:10px; }
+.ingredient-card label { display:block; font-weight:700; margin-bottom:6px; }
+#foodIngredientInput {
+  display:block;
+  width:100%;
+  min-height:92px;
+  padding:10px;
+  border:1px solid #ccd7e0;
+  border-radius:8px;
+  font:inherit;
+  resize:vertical;
+}
+#analyzeIngredientsBtn {
+  margin-top:8px;
+  padding:9px 14px;
+  border:0;
+  border-radius:8px;
+  background:#e7f6eb;
+  color:#176b35;
+  font-weight:700;
+  cursor:pointer;
+}
+#analyzeIngredientsBtn:hover { background:#d5efdc; }
+.ingredient-results { margin-top:12px; }
+.ingredient-results h5 { margin:12px 0 6px; font-size:0.98rem; }
+.ingredient-item {
+  padding:10px;
+  margin:8px 0;
+  border:1px solid #e6ecf1;
+  border-radius:8px;
+  background:#fbfdfb;
+}
+.ingredient-item h5 { margin:0 0 4px; color:#176b35; }
+.ingredient-item p { margin-top:4px; }
+.ingredient-context, .ingredient-unknown, .ingredient-disclaimer {
+  color:#555;
+  font-size:0.9rem;
+}
+.ingredient-unknown { margin-top:10px; }
+.ingredient-disclaimer { margin-top:12px; }
+.profile-note { margin:0 0 10px; color:#555; font-size:0.88rem; }
 
 /* verdict */
 .verdict { margin-top:12px; padding:12px; border-radius:8px; font-weight:800; font-size:1rem; text-align:center; }

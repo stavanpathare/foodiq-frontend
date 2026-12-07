@@ -5,7 +5,21 @@ let currentMode = 'food';
 let videoStream = null;
 let chartInstance = null;
 let ingredientsDB = {}; // loaded from ingredients.json
+let foodIngredientsDB = {};
+let foodIngredientsLoadError = '';
+let lastFoodOcrText = '';
 let manualModeSelection = false;
+
+const foodIngredientsLoadPromise = fetch('food-ingredients.json')
+  .then(response => {
+    if (!response.ok) throw new Error('food-ingredients.json load failed');
+    return response.json();
+  })
+  .then(database => { foodIngredientsDB = database; })
+  .catch(error => {
+    foodIngredientsLoadError = 'Food ingredient reference data could not be loaded. Check your connection and try again.';
+    console.error('Food ingredient reference data failed to load.', error);
+  });
 
 // -----------------------------
 // Load ingredients database
@@ -99,6 +113,12 @@ const cameraBtn = document.getElementById('cameraBtn');
 const captureBtn = document.getElementById('captureBtn');
 const modalOverlay = document.getElementById('profileModal');
 const modalContent = document.querySelector('.modal-content');
+const foodIngredientInput = document.getElementById('foodIngredientInput');
+const foodIngredientResults = document.getElementById('foodIngredientResults');
+
+document.getElementById('analyzeIngredientsBtn').addEventListener('click', () => {
+  renderFoodIngredientAnalysis(foodIngredientInput.value);
+});
 
 function setBusy(isBusy, message) {
   if (isBusy) {
@@ -253,9 +273,11 @@ function selectMode(mode, btn) {
 
   stopCamera();
   document.getElementById('results').hidden = true;
+  document.getElementById('foodIngredients').hidden = true;
   document.getElementById('loading').innerText = '';
   document.getElementById('imageInput').value = '';
   document.getElementById('fileName').innerHTML = '';
+  lastFoodOcrText = '';
 }
 
 // -----------------------------
@@ -340,8 +362,12 @@ async function handleImageBlob(fileBlob) {
       return;
     }
 
-    if (currentMode === 'food') analyzeFood(text);
-    else analyzeSkin(text);
+    if (currentMode === 'food') {
+      await foodIngredientsLoadPromise;
+      analyzeFood(text);
+    } else {
+      analyzeSkin(text);
+    }
   } catch (e) {
     setBusy(false, '');
     alert('OCR failed: ' + e.message);
@@ -374,33 +400,15 @@ function analyzeText(extractedText, category) {
   let warnings = [];
 
   const foodKeywords = ["sugar", "fat", "sodium", "salt", "calorie", "protein"];
-  const badFood = ["sugar", "fat", "sodium", "salt"];
-  const goodFood = ["protein", "fiber", "vitamin", "calcium"];
-
   const skincareBad = ["paraben", "sulfate", "alcohol", "fragrance", "silicone"];
   const skincareGood = ["vitamin e", "aloe", "niacinamide", "ceramide", "hyaluronic", "shea butter"];
 
   if (category === "food") {
-    badFood.forEach((item) => {
-      if (text.includes(item)) {
-        warnings.push(`High ${item} content`);
-        healthScore -= 15;
-      }
-    });
-
-    goodFood.forEach((item) => {
-      if (text.includes(item)) {
-        healthScore += 10;
-      }
-    });
-
     const hasNutrient = foodKeywords.some((w) => text.includes(w));
     if (!hasNutrient) {
       reason = "No nutrition info found, unable to verify healthiness.";
-    } else if (warnings.length > 0) {
-      reason = "Unhealthy – " + warnings.join(", ");
     } else {
-      reason = "Healthy and balanced nutrition.";
+      reason = "Nutrition labels list nutrient names; their amounts determine the nutrition estimate.";
     }
 
   } else if (category === "skincare" || category === "skin") {
@@ -432,24 +440,26 @@ function analyzeText(extractedText, category) {
 // FOOD ANALYSIS
 // -----------------------------
 function analyzeFood(text) {
-  const lower = text.toLowerCase();
-  const maybe = (r) => (lower.match(r) ? parseFloat(lower.match(r)[1]) : null);
+  document.querySelector('.scoreLabel').textContent = 'Nutrition estimate';
+  document.querySelector('.score-note').textContent = 'A rough indicator from detected amounts, not a medical assessment.';
+  lastFoodOcrText = text;
+  const nutrients = window.FoodIQ.extractNutrients(text);
+  const score = computeHealthScore(nutrients);
+  const hasNutrientAmounts = Object.values(nutrients).some(value => value != null);
+  const reason = hasNutrientAmounts
+    ? 'Approximate estimate from the amounts read on this label. Check serving size and use your own dietary needs.'
+    : 'No nutrition amounts were recognized. Review the scan or try a clearer image.';
 
-  const protein = maybe(/protein[^0-9]*?([0-9]+(?:\.[0-9]+)?)\s*g/);
-  const sugar = maybe(/sugar[^0-9]*?([0-9]+(?:\.[0-9]+)?)\s*g/);
-  const fat = maybe(/(?:total\s*)?fat[^0-9]*?([0-9]+(?:\.[0-9]+)?)\s*g/);
-  const sodium = maybe(/sodium[^0-9]*?([0-9]+(?:\.[0-9]+)?)\s*mg/);
-  const calories = maybe(/calories[^0-9]*?([0-9]+)/);
-
-  const nutrients = { calories, protein, sugar, fat, sodium };
-  const ai = analyzeText(text, 'food');
-  const score = Math.round((computeHealthScore(nutrients) + ai.score) / 2);
-
-  renderScore(score);
+  renderScore(score, hasNutrientAmounts);
   renderChart(nutrients);
-  renderNutrients(nutrients);
-  renderNutrientTips(nutrients, text);
-  renderVerdict(score, ai.reason);
+  renderNutrients(nutrients, text);
+  const foodIngredientCard = document.getElementById('foodIngredients');
+  foodIngredientCard.hidden = false;
+  foodIngredientInput.value = window.FoodIQ.extractIngredientList(text);
+  const savedProfile = readSavedProfile();
+  renderFoodIngredientAnalysis(foodIngredientInput.value, savedProfile);
+  renderNutrientTips(nutrients, savedProfile);
+  renderVerdict(score, reason, hasNutrientAmounts);
 
   document.getElementById('results').hidden = false;
 }
@@ -480,13 +490,17 @@ function computeHealthScore(n) {
   return Math.max(0, Math.min(100, Math.round(score)));
 }
 
-function renderScore(score) {
+function renderScore(score, hasEstimate) {
   const val = document.getElementById('scoreValue');
   const fill = document.getElementById('scoreFill');
-  val.innerText = score;
-  fill.style.width = `${score}%`;
+  const isEstimateAvailable = hasEstimate !== false;
+  val.innerText = isEstimateAvailable ? score : '—';
+  fill.style.width = isEstimateAvailable ? `${score}%` : '0%';
 
-  if (score >= 80) {
+  if (!isEstimateAvailable) {
+    val.style.color = '#555';
+    fill.style.background = '#ccc';
+  } else if (score >= 80) {
     val.style.color = '#1b6b2f';
     fill.style.background = 'linear-gradient(90deg,#2ecc71,#16a34a)';
   } else if (score >= 60) {
@@ -518,15 +532,19 @@ function renderChart(n) {
   });
 }
 
-function renderNutrients(n) {
+function renderNutrients(n, extractedText) {
   const container = document.getElementById('nutrients');
-  container.innerHTML = '<h4>Nutrition Facts (per serving)</h4>';
+  const nutritionBasis = window.FoodIQ.extractNutritionBasis(extractedText);
+  container.innerHTML = '';
+  const heading = document.createElement('h4');
+  heading.textContent = `Nutrition Facts (${nutritionBasis})`;
+  container.appendChild(heading);
   const facts = [
     ['Calories', n.calories ?? '—'],
-    ['Protein', n.protein ? `${n.protein} g` : '—'],
-    ['Sugar', n.sugar ? `${n.sugar} g` : '—'],
-    ['Fat', n.fat ? `${n.fat} g` : '—'],
-    ['Sodium', n.sodium ? `${n.sodium} mg` : '—']
+    ['Protein', n.protein != null ? `${n.protein} g` : '—'],
+    ['Sugar', n.sugar != null ? `${n.sugar} g` : '—'],
+    ['Fat', n.fat != null ? `${n.fat} g` : '—'],
+    ['Sodium', n.sodium != null ? `${n.sodium} mg` : '—']
   ];
 
   facts.forEach(([k, v]) => {
@@ -537,7 +555,97 @@ function renderNutrients(n) {
   });
 }
 
-function renderNutrientTips(n, extractedText) {
+function readSavedProfile() {
+  try {
+    const storedProfile = localStorage.getItem('foodiqProfile');
+    return { profile: storedProfile ? JSON.parse(storedProfile) : null, error: null };
+  } catch (error) {
+    console.error('Saved FoodIQ profile could not be read.', error);
+    return { profile: null, error };
+  }
+}
+
+function renderFoodIngredientAnalysis(ingredientText, savedProfileResult) {
+  while (foodIngredientResults.firstChild) {
+    foodIngredientResults.removeChild(foodIngredientResults.firstChild);
+  }
+
+  const addMessage = (className, text) => {
+    const message = document.createElement('p');
+    if (className) message.className = className;
+    message.textContent = text;
+    foodIngredientResults.appendChild(message);
+  };
+
+  if (foodIngredientsLoadError) {
+    addMessage('tip warning', foodIngredientsLoadError);
+  }
+
+  const savedProfile = savedProfileResult || readSavedProfile();
+  if (savedProfile.error) {
+    addMessage('tip warning', 'Your saved profile could not be read. Save it again to enable personalized warnings.');
+  }
+
+  const analysis = window.FoodIQ.analyzeFoodIngredients(
+    ingredientText,
+    lastFoodOcrText,
+    savedProfile.profile,
+    foodIngredientsDB
+  );
+
+  if (!analysis.components.length) {
+    addMessage('', 'No ingredient list was detected. Paste the list from the package above to check it.');
+  } else {
+    const recognizedHeading = document.createElement('h5');
+    recognizedHeading.textContent = 'Recognized ingredients';
+    foodIngredientResults.appendChild(recognizedHeading);
+
+    if (!analysis.matches.length) {
+      addMessage('', 'No ingredients in this list matched our reference yet. This does not mean they are unsafe.');
+    }
+
+    analysis.matches.forEach(ingredient => {
+      const item = document.createElement('article');
+      item.className = 'ingredient-item';
+
+      const title = document.createElement('h5');
+      title.textContent = `${ingredient.name} · ${ingredient.category || 'Ingredient'}`;
+      item.appendChild(title);
+
+      if (window.FoodIQ.normalizeIngredientText(ingredient.matchedAlias) !== window.FoodIQ.normalizeIngredientText(ingredient.name)) {
+        const matchedAs = document.createElement('p');
+        matchedAs.className = 'ingredient-context';
+        matchedAs.textContent = `Matched from label as: ${ingredient.matchedAlias}`;
+        item.appendChild(matchedAs);
+      }
+
+      const purpose = document.createElement('p');
+      purpose.textContent = ingredient.purpose || 'Purpose information is not available yet.';
+      item.appendChild(purpose);
+
+      if (ingredient.context) {
+        const context = document.createElement('p');
+        context.className = 'ingredient-context';
+        context.textContent = ingredient.context;
+        item.appendChild(context);
+      }
+
+      foodIngredientResults.appendChild(item);
+    });
+
+    if (analysis.unknown.length) {
+      addMessage('ingredient-unknown', `Not matched in our reference list (not necessarily unsafe): ${analysis.unknown.join(', ')}`);
+    }
+  }
+
+  analysis.warnings.forEach(warning => {
+    addMessage(`tip ${warning.type === 'allergy' ? 'bad' : 'warning'}`, warning.text);
+  });
+
+  addMessage('ingredient-disclaimer', 'Matches are best-effort and based on a limited reference list. OCR can miss text; always verify the package, especially for allergies.');
+}
+
+function renderNutrientTips(n, savedProfile) {
   const container = document.getElementById('tips');
   container.innerHTML = '<h4>Tips & Insights</h4>';
   const tips = [];
@@ -545,7 +653,15 @@ function renderNutrientTips(n, extractedText) {
   if (n.fat != null && n.fat > 15) tips.push({ type: 'bad', text: `High fat (${n.fat}g)` });
   if (n.sodium != null && n.sodium > 2000) tips.push({ type: 'bad', text: `High sodium (${n.sodium}mg)` });
 
-  if (!tips.length) tips.push({ type: 'good', text: 'Balanced nutrient levels detected.' });
+  if (!tips.length) {
+    const hasNutrientAmounts = Object.values(n).some(value => value != null);
+    tips.push({
+      type: hasNutrientAmounts ? 'good' : 'warning',
+      text: hasNutrientAmounts
+        ? 'No amounts exceeded FoodIQ’s rough review thresholds.'
+        : 'No nutrition amounts were recognized.'
+    });
+  }
 
   tips.forEach(t => {
     const d = document.createElement('div');
@@ -554,29 +670,22 @@ function renderNutrientTips(n, extractedText) {
     container.appendChild(d);
   });
 
-  // Integrate Personal Profile Insights (if profile exists)
-  try {
-    const profile = JSON.parse(localStorage.getItem("foodiqProfile") || 'null');
-    if (profile) {
-      if (profile.goal === "Lose Weight" && n.sugar != null && n.sugar > 15) {
-        const d = document.createElement('div'); d.className = 'tip bad'; d.innerText = 'High sugar content — not ideal for weight loss.'; container.appendChild(d);
-      }
-      if (profile.goal === "Gain Muscle" && n.protein != null && n.protein < 8) {
-        const d = document.createElement('div'); d.className = 'tip bad'; d.innerText = 'Low protein — not suitable for muscle gain.'; container.appendChild(d);
-      }
-      if (profile.allergies && profile.allergies.length && extractedText && profile.allergies.some(a => a && extractedText.toLowerCase().includes(a.toLowerCase()))) {
-        const d = document.createElement('div'); d.className = 'tip bad'; d.innerText = `⚠️ Allergen detected (${profile.allergies.join(', ')})`; container.appendChild(d);
-      }
+  const profile = savedProfile.profile;
+  if (profile) {
+    if (profile.goal === "Lose Weight" && n.sugar != null && n.sugar > 15) {
+      const d = document.createElement('div'); d.className = 'tip bad'; d.innerText = 'High sugar content — not ideal for weight loss.'; container.appendChild(d);
     }
-  } catch (e) {
-    // ignore profile parsing errors
+    if (profile.goal === "Gain Muscle" && n.protein != null && n.protein < 8) {
+      const d = document.createElement('div'); d.className = 'tip bad'; d.innerText = 'Low protein — not suitable for muscle gain.'; container.appendChild(d);
+    }
   }
 }
 
-function renderVerdict(score, reason) {
+function renderVerdict(score, reason, hasEstimate) {
   const v = document.getElementById('verdict');
   if (reason) {
-    v.innerText = `${score >= 80 ? '✅' : score >= 60 ? '⚠️' : '❌'} ${reason}`;
+    const icon = hasEstimate === false ? 'ℹ️' : score >= 80 ? '✅' : score >= 60 ? '⚠️' : '❌';
+    v.innerText = `${icon} ${reason}`;
   } else if (score >= 80) {
     v.innerText = '✅ Healthy choice — good balance of nutrients.';
   } else if (score >= 60) {
@@ -591,6 +700,9 @@ function renderVerdict(score, reason) {
   } else if (score >= 60) {
     v.style.background = '#fffaf0';
     v.style.color = '#8a5900';
+  } else if (hasEstimate === false) {
+    v.style.background = '#f2f4f7';
+    v.style.color = '#555';
   } else {
     v.style.background = '#fff0f0';
     v.style.color = '#9b1c1c';
@@ -601,6 +713,9 @@ function renderVerdict(score, reason) {
 // SKINCARE ANALYSIS
 // -----------------------------
 function analyzeSkin(text) {
+  document.getElementById('foodIngredients').hidden = true;
+  document.querySelector('.scoreLabel').textContent = 'Ingredient screening';
+  document.querySelector('.score-note').textContent = 'Based on recognized ingredients only; not a safety guarantee.';
   const lower = text.toLowerCase();
   const container = document.getElementById('tips');
   container.innerHTML = '<h4>Ingredient Analysis</h4>';
