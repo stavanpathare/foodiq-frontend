@@ -1,0 +1,242 @@
+{
+  "sugar": {
+    "aliases": ["sucrose", "cane sugar", "brown sugar", "dextrose"],
+    "category": "Sweetener",
+    "purpose": "Adds sweetness and can contribute to texture and browning.",
+    "context": "The ingredient list does not show the amount. Check the Nutrition Facts for quantity.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "glucose syrup": {
+    "aliases": ["corn syrup", "glucose-fructose syrup", "high fructose corn syrup"],
+    "category": "Sweetener",
+    "purpose": "Adds sweetness and can help control texture or prevent crystallization.",
+    "context": "The ingredient list does not show the amount. Check the Nutrition Facts for quantity.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "salt": {
+    "aliases": ["sodium chloride", "table salt", "iodized salt"],
+    "category": "Seasoning",
+    "purpose": "Adds flavor and may help preserve food.",
+    "context": "Salt is a source of sodium; check the Nutrition Facts for the amount per serving.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "palm oil": {
+    "aliases": ["palm kernel oil"],
+    "category": "Fat",
+    "purpose": "Provides fat and can contribute to texture and stability.",
+    "context": "The label alone does not establish a product's overall nutritional or environmental impact.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "citric acid": {
+    "aliases": ["e330", "330"],
+    "category": "Acidity regulator",
+    "purpose": "Adds tartness and helps control acidity.",
+    "context": "It is commonly used in foods; its presence alone does not indicate a safety issue.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "ascorbic acid": {
+    "aliases": ["vitamin c", "e300"],
+    "category": "Antioxidant",
+    "purpose": "Helps slow oxidation and may also be used to fortify food with vitamin C.",
+    "context": "Its role depends on the product and amount used.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "xanthan gum": {
+    "aliases": ["e415", "415"],
+    "category": "Thickener",
+    "purpose": "Helps thicken or stabilize a product.",
+    "context": "It is used in small amounts in many foods; the label alone does not show the quantity.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "guar gum": {
+    "aliases": ["e412"],
+    "category": "Thickener",
+    "purpose": "Helps thicken and stabilize foods.",
+    "context": "It is used in small amounts; individual tolerance can vary.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "carrageenan": {
+    "aliases": ["e407", "407"],
+    "category": "Thickener",
+    "purpose": "Helps thicken or stabilize foods, especially some dairy alternatives.",
+    "context": "Its presence alone does not establish whether a food is suitable for a particular person.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "monosodium glutamate": {
+    "aliases": ["msg", "e621"],
+    "category": "Flavor enhancer",
+    "purpose": "Adds umami flavor.",
+    "context": "It is a flavoring ingredient; check the package and Nutrition Facts for product-specific details.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "potassium sorbate": {
+    "aliases": ["e202"],
+    "category": "Preservative",
+    "purpose": "Helps slow the growth of molds and yeasts.",
+    "context": "It is used to preserve food; its presence alone does not indicate a safety issue.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "sodium benzoate": {
+    "aliases": ["e211"],
+    "category": "Preservative",
+    "purpose": "Helps limit the growth of some microorganisms in foods and drinks.",
+    "context": "It is used to preserve food; check the full product label for context.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "sodium nitrite": {
+    "aliases": ["e250"],
+    "category": "Curing agent",
+    "purpose": "Used in some cured meats to help preserve color and control certain bacteria.",
+    "context": "It is most often found in cured meat products; consider the overall product and serving pattern.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "milk": {
+    "aliases": ["milk powder", "whole milk powder", "skimmed milk powder", "milk solids", "cream", "butter", "cheese", "buttermilk", "casein", "lactose"],
+    "category": "Dairy ingredient",
+    "purpose": "Can add protein, fat, flavor, or texture.",
+    "context": "Milk is a major food allergen. People with a milk allergy should verify the label and manufacturer information.",
+    "allergens": ["milk"],
+    "dietary": { "vegan": false, "vegetarian": true }
+  },
+  "whey": {
+    "aliases": ["whey protein", "whey powder"],
+    "category": "Dairy protein",
+    "purpose": "A milk-derived protein used for nutrition, texture, or binding.",
+    "context": "Whey is derived from milk and may be unsuitable for people with a milk allergy.",
+    "allergens": ["milk"],
+    "dietary": { "vegan": false, "vegetarian": true }
+  },
+  "egg": {
+    "aliases": ["egg white", "egg yolk", "egg powder", "dried egg", "albumin"],
+    "category": "Binder or emulsifier",
+    "purpose": "Can help bind, leaven, or emulsify a product.",
+    "context": "Egg is a major food allergen. People with an egg allergy should verify the label and manufacturer information.",
+    "allergens": ["egg"],
+    "dietary": { "vegan": false, "vegetarian": true }
+  },
+  "peanut": {
+    "aliases": ["peanuts", "groundnut", "groundnuts", "peanut flour"],
+    "category": "Legume",
+    "purpose": "Provides flavor, protein, and fat.",
+    "context": "Peanut is a major food allergen. People with a peanut allergy should verify the label and manufacturer information.",
+    "allergens": ["peanut"],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "almond": {
+    "aliases": ["almonds", "almond flour", "almond meal"],
+    "category": "Tree nut",
+    "purpose": "Provides flavor, fat, and texture.",
+    "context": "Almond is a tree nut. People with a relevant allergy should verify the label and manufacturer information.",
+    "allergens": ["tree_nut"],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "cashew": {
+    "aliases": ["cashews", "cashew flour"],
+    "category": "Tree nut",
+    "purpose": "Provides flavor, fat, and texture.",
+    "context": "Cashew is a tree nut. People with a relevant allergy should verify the label and manufacturer information.",
+    "allergens": ["tree_nut"],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "soy": {
+    "aliases": ["soya", "soybean", "soybeans", "soy protein", "soy lecithin", "soya lecithin"],
+    "category": "Legume ingredient",
+    "purpose": "May provide protein or act as an emulsifier, depending on the form.",
+    "context": "Soy is a major food allergen. People with a soy allergy should verify the label and manufacturer information.",
+    "allergens": ["soy"],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "wheat": {
+    "aliases": ["wheat flour", "whole wheat flour", "semolina", "durum", "spelt"],
+    "category": "Grain",
+    "purpose": "Often provides structure, starch, and protein in foods.",
+    "context": "Wheat contains gluten. People with wheat allergy or gluten-related conditions should verify the label.",
+    "allergens": ["wheat", "gluten"],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "barley malt": {
+    "aliases": ["malt extract", "barley malt extract"],
+    "category": "Grain ingredient",
+    "purpose": "Adds flavor and may contribute sweetness or color.",
+    "context": "Barley contains gluten; people avoiding gluten should verify the product's suitability.",
+    "allergens": ["gluten"],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "gelatin": {
+    "aliases": ["gelatine"],
+    "category": "Gelling agent",
+    "purpose": "Helps create a gel-like texture.",
+    "context": "Gelatin is usually animal-derived; check the package or manufacturer for its source.",
+    "allergens": [],
+    "dietary": { "vegan": false, "vegetarian": false }
+  },
+  "honey": {
+    "aliases": [],
+    "category": "Sweetener",
+    "purpose": "Adds sweetness and flavor.",
+    "context": "Honey is produced by bees and is generally not considered vegan.",
+    "allergens": [],
+    "dietary": { "vegan": false, "vegetarian": true }
+  },
+  "natural flavors": {
+    "aliases": ["natural flavour", "natural flavours"],
+    "category": "Flavoring",
+    "purpose": "Adds or enhances flavor.",
+    "context": "The label term can cover different flavor sources; ask the manufacturer if you need to confirm a specific source or dietary suitability.",
+    "allergens": [],
+    "dietary": {}
+  },
+  "pectin": {
+    "aliases": ["e440", "440"],
+    "category": "Gelling agent",
+    "purpose": "Helps create or stabilize a gel-like texture.",
+    "context": "Pectin is commonly derived from fruit; its exact use depends on the product.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "sodium citrate": {
+    "aliases": ["e331", "331"],
+    "category": "Acidity regulator",
+    "purpose": "Helps control acidity and can act as an emulsifying salt.",
+    "context": "Its presence alone does not indicate a safety issue.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "lecithin": {
+    "aliases": ["e322", "322"],
+    "category": "Emulsifier",
+    "purpose": "Helps ingredients such as oil and water stay mixed.",
+    "context": "The source can vary; check with the manufacturer if you need to confirm whether it is soy-derived.",
+    "allergens": [],
+    "dietary": {}
+  },
+  "water": {
+    "aliases": [],
+    "category": "Base ingredient",
+    "purpose": "Provides liquid and helps dissolve or distribute other ingredients.",
+    "context": "Its role depends on the product.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  },
+  "coffee": {
+    "aliases": ["coffee extract"],
+    "category": "Flavor ingredient",
+    "purpose": "Provides coffee flavor.",
+    "context": "The label may list coffee without specifying the amount.",
+    "allergens": [],
+    "dietary": { "vegan": true, "vegetarian": true }
+  }
+}

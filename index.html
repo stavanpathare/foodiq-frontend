@@ -154,6 +154,7 @@
           <option>Non-Vegetarian</option>
           <option>Vegan</option>
         </select>
+        <p class="profile-note">Food scans use these preferences to show possible label matches. Your profile stays in this browser.</p>
         
         <button type="button" id="saveProfile">💾 Save Profile</button>
         <button type="button" id="closeModal">❌ Close</button>
@@ -208,7 +209,8 @@
       <div class="scoreRow">
         <div class="scoreBox">
           <div id="scoreValue" class="scoreValue">—</div>
-          <div class="scoreLabel">Health Score</div>
+          <div class="scoreLabel">Nutrition estimate</div>
+          <p class="score-note">A rough indicator from detected amounts, not a medical assessment.</p>
           <div id="scoreBar" class="scoreBar"><div id="scoreFill" class="scoreFill"></div></div>
         </div>
         <div class="chartBox">
@@ -217,6 +219,14 @@
       </div>
 
       <div id="nutrients" class="card"></div>
+      <section id="foodIngredients" class="card ingredient-card" hidden aria-labelledby="foodIngredientsTitle">
+        <h4 id="foodIngredientsTitle">Ingredient knowledge</h4>
+        <p class="ingredient-intro">Review the ingredient list recognized from the label. Correct the text if OCR missed or misread anything.</p>
+        <label for="foodIngredientInput">Ingredients from package</label>
+        <textarea id="foodIngredientInput" rows="4" placeholder="Paste the ingredients list here if it wasn't detected automatically."></textarea>
+        <button type="button" id="analyzeIngredientsBtn">Check ingredients</button>
+        <div id="foodIngredientResults" class="ingredient-results" aria-live="polite"></div>
+      </section>
       <div id="tips" class="card"></div>
       <div id="verdict" class="verdict"></div>
     </div>
